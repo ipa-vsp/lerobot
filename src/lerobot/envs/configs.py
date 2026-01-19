@@ -250,6 +250,9 @@ class HILSerlRobotEnvConfig(EnvConfig):
     processor: HILSerlProcessorConfig = field(default_factory=HILSerlProcessorConfig)
 
     name: str = "real_robot"
+    render_mode: str = "human"
+    mujoco_gl: str | None = None
+    use_viewer: bool | None = None
 
     @property
     def gym_kwargs(self) -> dict:

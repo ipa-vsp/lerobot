@@ -15,6 +15,7 @@
 # limitations under the License.
 
 import logging
+import os
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -310,6 +311,9 @@ def make_robot_env(cfg: HILSerlRobotEnvConfig) -> tuple[gym.Env, Any]:
     """
     # Check if this is a GymHIL simulation environment
     if cfg.name == "gym_hil":
+        if cfg.mujoco_gl:
+            # Must be set before importing mujoco/gym_hil to select the GL backend.
+            os.environ["MUJOCO_GL"] = cfg.mujoco_gl
         assert cfg.robot is None and cfg.teleop is None, "GymHIL environment does not support robot or teleop"
         import gym_hil  # noqa: F401
 
@@ -320,9 +324,10 @@ def make_robot_env(cfg: HILSerlRobotEnvConfig) -> tuple[gym.Env, Any]:
         env = gym.make(
             f"gym_hil/{cfg.task}",
             image_obs=True,
-            render_mode="human",
+            render_mode=cfg.render_mode,
             use_gripper=use_gripper,
             gripper_penalty=gripper_penalty,
+            **({"use_viewer": cfg.use_viewer} if cfg.use_viewer is not None else {}),
         )
 
         return env, None
